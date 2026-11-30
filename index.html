@@ -29,7 +29,7 @@
   document.getElementById('app').src = APP_URL;
   document.getElementById('direct').href = APP_URL;
 </script>
-<!-- เพลงพื้นหลัง: เล่นวนเบา ๆ 30% · เริ่มหลังผู้ใช้แตะหน้าเว็บครั้งแรก (เบราว์เซอร์ไม่อนุญาตให้เล่นเองก่อน) -->
+<!-- เพลงพื้นหลัง: เล่นวนเบา ๆ 10% · เริ่มหลังผู้ใช้แตะหน้าเว็บครั้งแรก (เบราว์เซอร์ไม่อนุญาตให้เล่นเองก่อน) -->
 <audio id="bgm" src="music.mp3" loop preload="auto"></audio>
 <button id="bgmBtn" aria-label="เปิด/ปิดเพลง" title="เปิด/ปิดเพลง"></button>
 <style>
@@ -40,7 +40,7 @@
 <script>
 (function(){
   var a = document.getElementById('bgm'), b = document.getElementById('bgmBtn');
-  a.volume = 0.3;
+  a.volume = 0.1;
   var on; try{ on = localStorage.getItem('tfc_bgm') !== 'off'; }catch(e){ on = true; }
   var draw = function(){ b.textContent = on ? '🎵' : '🔇'; b.classList.toggle('off', !on); };
   var tryPlay = function(){ if (on && a.paused) a.play().catch(function(){}); };
