@@ -29,5 +29,36 @@
   document.getElementById('app').src = APP_URL;
   document.getElementById('direct').href = APP_URL;
 </script>
+<!-- เพลงพื้นหลัง: เล่นวนเบา ๆ 30% · เริ่มหลังผู้ใช้แตะหน้าเว็บครั้งแรก (เบราว์เซอร์ไม่อนุญาตให้เล่นเองก่อน) -->
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button id="bgmBtn" aria-label="เปิด/ปิดเพลง" title="เปิด/ปิดเพลง"></button>
+<style>
+  #bgmBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;width:42px;height:42px;border-radius:50%;
+    border:0;background:rgba(15,42,74,.78);color:#fff;font-size:19px;line-height:42px;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #bgmBtn.off{background:rgba(90,96,104,.7)}
+</style>
+<script>
+(function(){
+  var a = document.getElementById('bgm'), b = document.getElementById('bgmBtn');
+  a.volume = 0.3;
+  var on; try{ on = localStorage.getItem('tfc_bgm') !== 'off'; }catch(e){ on = true; }
+  var draw = function(){ b.textContent = on ? '🎵' : '🔇'; b.classList.toggle('off', !on); };
+  var tryPlay = function(){ if (on && a.paused) a.play().catch(function(){}); };
+  b.onclick = function(){
+    on = !on; try{ localStorage.setItem('tfc_bgm', on ? 'on' : 'off'); }catch(e){}
+    draw(); on ? tryPlay() : a.pause();
+  };
+  draw();
+  // แตะ/คลิกในหน้าเว็บ (ใน iframe) → ลองเล่นเมื่อโฟกัสย้ายเข้า iframe และลองซ้ำจนกว่าจะเล่นได้
+  window.addEventListener('blur', tryPlay);
+  window.addEventListener('pointerdown', tryPlay);
+  window.addEventListener('message', tryPlay);
+  var iv = setInterval(function(){ if (!a.paused || !on) return; tryPlay(); }, 1500);
+  a.addEventListener('playing', function(){ clearInterval(iv); iv = null; });
+  // สลับไปแอปอื่น / ล็อกหน้าจอ → หยุดชั่วคราว กลับมาแล้วเล่นต่อ
+  document.addEventListener('visibilitychange', function(){ document.hidden ? a.pause() : tryPlay(); });
+})();
+</script>
 </body>
 </html>
+
