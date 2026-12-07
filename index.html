@@ -29,7 +29,7 @@
   document.getElementById('app').src = APP_URL;
   document.getElementById('direct').href = APP_URL;
 </script>
-<!-- เพลงพื้นหลัง: สุ่มเล่นต่อกันไปเรื่อย ๆ เบา ๆ 10% · เริ่มหลังผู้ใช้แตะหน้าเว็บครั้งแรก (เบราว์เซอร์ไม่อนุญาตให้เล่นเองก่อน) -->
+<!-- เพลงพื้นหลัง: สุ่มเล่นต่อกันไปเรื่อย ๆ เบา ๆ 15% · เริ่มหลังผู้ใช้แตะหน้าเว็บครั้งแรก (เบราว์เซอร์ไม่อนุญาตให้เล่นเองก่อน) -->
 <audio id="bgm" preload="auto"></audio>
 <button id="bgmBtn" aria-label="เปิด/ปิดเพลง" title="เปิด/ปิดเพลง"></button>
 <style>
@@ -40,14 +40,14 @@
 <script>
 (function(){
   var a = document.getElementById('bgm'), b = document.getElementById('bgmBtn');
-  a.volume = 0.1;
+  a.volume = 0.15;
   // รายการเพลง: เพิ่มชื่อไฟล์ที่อัปโหลดขึ้น repo ได้ที่นี่
   var LIST = ['music.mp3', 'Take Flight Xmas.mp3', 'Take Flight Xmas (1).mp3', 'Take Flight Xmas (2).mp3', 'Take Flight Xmas (3).mp3'];
   var cur = -1;
   var pick = function(){   // สุ่มเพลงถัดไป ไม่ซ้ำเพลงที่เพิ่งเล่น
     var n = LIST.length, i = Math.floor(Math.random() * n);
     if (n > 1 && i === cur) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
-    cur = i; a.src = encodeURIComponent(LIST[i]); a.volume = 0.1;
+    cur = i; a.src = encodeURIComponent(LIST[i]); a.volume = 0.15;
   };
   pick();   // เพลงแรกก็สุ่มทุกครั้งที่เข้าเว็บ
   var on; try{ on = localStorage.getItem('tfc_bgm') !== 'off'; }catch(e){ on = true; }
