@@ -43,6 +43,8 @@
   a.volume = 0.15;
   // รายการเพลง: เพิ่มชื่อไฟล์ที่อัปโหลดขึ้น repo ได้ที่นี่
   var LIST = ['music.mp3', 'Take Flight Xmas.mp3', 'Take Flight Xmas (1).mp3', 'Take Flight Xmas (2).mp3', 'Take Flight Xmas (3).mp3'];
+  // ก่อนวันที่ 26 ธ.ค. 2026 เล่นวนเฉพาะเพลงที่ 3 และ 4 · ตั้งแต่ 26 ธ.ค. กลับมาสุ่มทุกเพลง
+  if (Date.now() < Date.parse('2026-12-26T00:00:00+07:00')) LIST = ['Take Flight Xmas (1).mp3', 'Take Flight Xmas (2).mp3'];
   var cur = -1;
   var pick = function(){   // สุ่มเพลงถัดไป ไม่ซ้ำเพลงที่เพิ่งเล่น
     var n = LIST.length, i = Math.floor(Math.random() * n);
