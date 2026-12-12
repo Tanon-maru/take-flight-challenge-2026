@@ -71,6 +71,61 @@
   document.addEventListener('visibilitychange', function(){ document.hidden ? a.pause() : tryPlay(); });
 })();
 </script>
+<!-- หิมะตก: โปรยเบา ๆ ทับหน้าเว็บ (แตะทะลุได้) · แสดงถึงวันที่ 2 ม.ค. 2027 · ปุ่ม ❄️ เปิด/ปิด -->
+<canvas id="snow" aria-hidden="true"></canvas>
+<button id="snowBtn" aria-label="เปิด/ปิดหิมะ" title="เปิด/ปิดหิมะ"></button>
+<style>
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  #snowBtn{position:fixed;left:62px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;width:42px;height:42px;border-radius:50%;
+    border:0;background:rgba(15,42,74,.78);color:#fff;font-size:19px;line-height:42px;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #snowBtn.off{background:rgba(90,96,104,.7);opacity:.75}
+</style>
+<script>
+(function(){
+  var cv = document.getElementById('snow'), btn = document.getElementById('snowBtn');
+  if (Date.now() >= Date.parse('2027-01-03T00:00:00+07:00')) { cv.remove(); btn.remove(); return; }   // หมดเทศกาลแล้ว
+  var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
+  var on; try{ on = localStorage.getItem('tfc_snow') !== 'off'; }catch(e){ on = true; }
+  var size = function(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(90, Math.max(30, W * H / 14000)));   // โปรยเบา ๆ ตามขนาดจอ
+    while (flakes.length < n) flakes.push(make(true));
+    flakes.length = n;
+  };
+  var make = function(anyY){
+    var r = 1 + Math.random() * 2.6;
+    return { x: Math.random() * W, y: anyY ? Math.random() * H : -6, r: r,
+             vy: 18 + r * 14 + Math.random() * 12, sway: 10 + Math.random() * 22,
+             ph: Math.random() * 6.28, sp: .4 + Math.random() * .8, a: .45 + Math.random() * .45 };
+  };
+  var draw = function(t){
+    var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(110,150,200,.7)'; ctx.lineWidth = .8;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy * dt; f.ph += f.sp * dt;
+      var x = f.x + Math.sin(f.ph) * f.sway;
+      if (f.y > H + 6) { flakes[i] = make(false); continue; }
+      ctx.globalAlpha = f.a;
+      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fill(); ctx.stroke();   // ขอบฟ้าอ่อน ให้เห็นบนพื้นสีขาวด้วย
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  var start = function(){ if (!raf && on && !document.hidden) { last = 0; cv.style.display = ''; raf = requestAnimationFrame(draw); } };
+  var stop = function(){ if (raf) cancelAnimationFrame(raf); raf = 0; };
+  var paint = function(){ btn.textContent = '❄️'; btn.classList.toggle('off', !on); };
+  btn.onclick = function(){
+    on = !on; try{ localStorage.setItem('tfc_snow', on ? 'on' : 'off'); }catch(e){}
+    paint(); if (on) start(); else { stop(); ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+  };
+  addEventListener('resize', size);
+  document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });   // สลับแอป → หยุดเพื่อประหยัดแบต
+  size(); paint();
+  if (on) start(); else cv.style.display = 'none';
+})();
+</script>
 </body>
 </html>
 
