@@ -88,31 +88,37 @@
   if (Date.now() >= Date.parse('2027-01-03T00:00:00+07:00')) { cv.remove(); btn.remove(); return; }   // หมดเทศกาลแล้ว
   var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0;
   var on; try{ on = localStorage.getItem('tfc_snow') !== 'off'; }catch(e){ on = true; }
+  // เกล็ดหิมะ 3 แบบ (สุ่ม) · วาดลงแคนวาสเล็กไว้ก่อนพร้อมเงาฟ้าอ่อน ให้เห็นบนพื้นสีขาวด้วย
+  var IMGS = ["data:image/png;base64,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","data:image/png;base64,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","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAAwCAYAAAC13uL+AAAACXBIWXMAABcRAAAXEQHKJvM/AAAFO0lEQVRogdVa7ZGkNhB95/L/JQQyOBzBkoEJgQxuLwLjCHZCkDPAGXARmMsAZ8BF8PxD6lOrEQMjdu/KXUUBo1arP153C5gPJFFADYABwAzAAVhKhBxQF44aQF+0BsmS48ZIc6GMo2NVa7yUyPil0KuNuv4YvHuVKnXdAXjaWe88FXq1ZUpz8K4juZBsduasJOvMWBfGXEDFomTvzTk8rsDmRS1uyWX4hzCWg9iUkSFyc456V1gCMcFvAP40Y+uDsiz/b/DFCkjh+hgVeqVV3l7pYaQj2Gbm9CfGSA/xxdx3JXqWGmdhNNFDkUGxPYeQZLUzLs4ZjXEi/2E9fy0M+AzgWd0/q/sKsQfOiPCt1Flg2KhDquPvmfWmIi0LIydQciaKo/H4qviloAzqN8vrzPXAPIzfNXKA35m4cD0A+EN5WLx/VFi+IUbMqd9vQeYlulItNXXh/Iq0oU9qXFe93owDQAvgk5F3jS7AUo7awMvRVzeBYMVtL5SiI9u4htsiVd9Z702rZRMWnLhtqpVRbFX8K2MeroFPDJ3U771xgOO2qnaK51QenjWuYlqe+x2eF8WjDWEwEkyLjjU+J1dHmPR9b6+dFBknyg/KSBeMsQtJRCrGCDLMm4yTmsAnzgB9VCp6+N2CMeKcPeMvG6ePljEqK9OICTmmcJ3NWQyy7YNBnshf+BM2zg23O4kcDdxull8Y+949mnhh43zFODm0kg1jIyY9rM7OdUxhfOYBVSD8sHECl8kI6JhiX6An8JH7U0kfDlmnZkSDFCApVHrzXDHCeykxLlfpdM+SqlUzzT9y+zzX00fRhbONio62yKmMEWTMvcnwHxrXqsl7BcIqMdNDyzZpkWO9rOdpnjqznn0iJ/cLkAsyOsaNA3Keyz1ZnyHtzZZp8cjRoHh0ro3cIuEe5XhmkpVELEcdYy8TDzrGNtDRe2hUik5M34blIqJJR29izJ+eMddlvZbpU8MQ1u6Yp3YPNiLgyHNi9Mp0F3ElctOJdY/IUcFSdh89Uw9pmpl/Xsvx6t5kt27ktjGfzTmX0eG7MWHd7449Wy2lMlbmt3pH+Vy1FMUE6nr8ZuavSnauWloDD6ulPTTkdCREUeljothCj38pLFf73KTGc31O1rGV95RxksxHSuqcaphGYTiYOyhexxSeR7ubw+PK5Jp5/FsauL+3PFOwfvje0uaCzRly23BnxgfWPR4h/VQgbeDdjWuZvp90jJ5tw7UoWzMt8WLYon6TPBJDBRFSvAYlb2H++fFNjBOjyPy3ADFQPD4aQ0R5HWUbyT3le8Wz8OTz3SMRE2Vs/ojCOn96bh9ObeRmNUc7RRxjjWyUI3I6XIpcu+PVmilN6rcx8CyGZ2WEnThjMDzFhaTEuHuHhpbetgkUO0Y4OsbnQQ3RxVxf1uutXsq6cP4b/m2xvEWW7wcj4jeDVfHrL6YLgM+K/zJdeZ3eIL5J1m+IX3b45Y2zNqhW18+Ir98/Bb4J3mhXpGFhyHveJ0ef9K2aI3nYq98axny719CLdiulxuU2uroZ780j9xuyVFXH/Pe/H5ZzI4Av6n5FCrE+M6cN59w/E2r4f0UAEerfwv1X+Dx+mEqNmxA/MX0JCn1U4/e+0uS+cffq+gk+x8SgGwoLzJWCsoRzA+AfM1b+kd7TK2LkimWVRq5C9OZTUOQv+FYA5D29BL45MzYC+Bcegp/DWdrJK0q/1xUWlMEkvK6AdaFMGBk/raAs5n68M1Yq/+tVmaU5N8HDaIY37NE/1ZyhDn5D0KCwiX8gi/6S+L+g/wBSRzV5lyo8ZwAAAABJRU5ErkJggg=="].map(function(s){ var c = document.createElement('canvas'), im = new Image(); c.width = c.height = 72; c.ok = false;
+    im.onload = function(){ var g = c.getContext('2d'), k = 60 / Math.max(im.width, im.height); g.shadowColor = 'rgba(60,100,150,.8)'; g.shadowBlur = 4; g.drawImage(im, 36 - im.width * k / 2, 36 - im.height * k / 2, im.width * k, im.height * k); c.ok = true; };
+    im.src = s; return c; });
   var size = function(){
     dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(Math.min(90, Math.max(30, W * H / 14000)));   // โปรยเบา ๆ ตามขนาดจอ
+    var n = Math.round(Math.min(60, Math.max(22, W * H / 20000)));   // โปรยเบา ๆ ตามขนาดจอ
     while (flakes.length < n) flakes.push(make(true));
     flakes.length = n;
   };
   var make = function(anyY){
-    var r = 1 + Math.random() * 2.6;
-    return { x: Math.random() * W, y: anyY ? Math.random() * H : -6, r: r,
-             vy: 18 + r * 14 + Math.random() * 12, sway: 10 + Math.random() * 22,
-             ph: Math.random() * 6.28, sp: .4 + Math.random() * .8, a: .45 + Math.random() * .45 };
+    var s = 7 + Math.pow(Math.random(), 1.7) * 15;   // ขนาด 7–22 px ส่วนใหญ่เป็นเกล็ดเล็ก
+    return { x: Math.random() * W, y: anyY ? Math.random() * H : -24, s: s, img: Math.floor(Math.random() * 3),
+             rot: Math.random() * 6.28, vr: (Math.random() - .5) * 1.4,
+             vy: 16 + s * 3 + Math.random() * 12, sway: 10 + Math.random() * 22,
+             ph: Math.random() * 6.28, sp: .4 + Math.random() * .8, a: .6 + Math.random() * .4 };
   };
   var draw = function(t){
     var dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(110,150,200,.7)'; ctx.lineWidth = .8;
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
-      f.y += f.vy * dt; f.ph += f.sp * dt;
+      f.y += f.vy * dt; f.ph += f.sp * dt; f.rot += f.vr * dt;
       var x = f.x + Math.sin(f.ph) * f.sway;
-      if (f.y > H + 6) { flakes[i] = make(false); continue; }
+      if (f.y > H + 24) { flakes[i] = make(false); continue; }
       ctx.globalAlpha = f.a;
-      ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fill(); ctx.stroke();   // ขอบฟ้าอ่อน ให้เห็นบนพื้นสีขาวด้วย
+      var im = IMGS[f.img]; if (!im.ok) continue;
+      ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.drawImage(im, -f.s * .6, -f.s * .6, f.s * 1.2, f.s * 1.2); ctx.restore();
     }
+    ctx.globalAlpha = 1;
     raf = requestAnimationFrame(draw);
   };
   var start = function(){ if (!raf && on && !document.hidden) { last = 0; cv.style.display = ''; raf = requestAnimationFrame(draw); } };
@@ -130,4 +136,3 @@
 </script>
 </body>
 </html>
-
